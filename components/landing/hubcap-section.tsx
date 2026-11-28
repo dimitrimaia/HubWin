@@ -7,18 +7,27 @@ import { Eyebrow } from './eyebrow'
 
 const ICONES = [Timer, Smartphone, Hand]
 
+/**
+ * Produto "flutuando" no card, sem caixa: um brilho suave atrás e um contorno de luz leve fazem o
+ * boné preto se destacar no tema escuro; no claro o contorno não aparece e fica só a sombra.
+ */
 function CapImage({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <div aria-hidden="true" className="absolute inset-x-[10%] inset-y-[15%] rounded-full bg-primary/25 blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--foreground)_16%,transparent),transparent)] blur-xl"
+      />
+      <div aria-hidden="true" className="absolute inset-x-[15%] inset-y-[20%] rounded-full bg-primary/20 blur-3xl" />
       <Image
-        src="/images/bone-hubcap.png"
-        alt="Boné oficial HubCap com suporte para prender o celular e gravar com as mãos livres para a Hub Data"
+        src="/images/bone-hubcap.webp"
+        alt="Boné HubCap com suporte para prender o celular e gravar com as mãos livres para a Hub Data"
         width={538}
         height={300}
-        sizes="(min-width: 768px) 40vw, 90vw"
-        className="relative h-auto w-full drop-shadow-2xl"
+        sizes="(min-width: 768px) 400px, 80vw"
+        className="relative mx-auto h-auto w-full max-w-[400px] [filter:drop-shadow(0_0_1px_rgb(255_255_255/0.45))_drop-shadow(0_20px_22px_rgb(0_0_0/0.35))]"
       />
+      <div aria-hidden="true" className="relative mx-auto -mt-2 h-4 w-1/2 rounded-[50%] bg-black/30 blur-md" />
     </div>
   )
 }
@@ -38,7 +47,7 @@ export function HubcapSection({ conteudo }: { conteudo: ConteudoHubcap }) {
           <h2 id="hubcap-title" className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
             {conteudo.titulo} {conteudo.destaque && <span className="text-primary">{conteudo.destaque}</span>}
           </h2>
-          <CapImage className="relative mx-auto w-full max-w-md md:hidden" />
+          <CapImage className="relative mx-auto w-full max-w-sm md:hidden" />
           <p className="text-pretty leading-relaxed text-muted-foreground">{conteudo.texto}</p>
           <ul className="grid gap-3 sm:grid-cols-3">
             {conteudo.vantagens.map((vantagem, i) => {

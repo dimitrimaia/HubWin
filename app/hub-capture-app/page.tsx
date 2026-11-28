@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { articleMetadata, ArticleLayout } from '@/components/landing/article-layout'
 import { CADASTRO_PATH, GUIA_PATH, HUBCAP_URL, REFERRAL_CODE, TUTORIAIS_PATH } from '@/lib/site'
 
-const title = 'Hub Capture: como funciona o app, requisitos e celulares compatíveis'
+const title = 'Hub Capture App: como funciona, download e cadastro grátis'
 const description =
-  `Como funciona o Hub Capture App (Hub App / Hub Data): cadastro com o código ${REFERRAL_CODE}, tarefas no Hub Capture e no Minute, requisitos, celulares compatíveis e dicas para ter vídeos aprovados.`
+  'O Hub Capture paga você para gravar sua rotina com o celular. Veja como funciona o app, onde baixar no Android e no iPhone, requisitos, tarefas no Minute e como criar sua conta grátis.'
 
 export const metadata: Metadata = articleMetadata(GUIA_PATH, title, description)
 
@@ -28,7 +28,7 @@ const faqs = [
   {
     question: 'Preciso de equipamento para gravar?',
     answer:
-      'Só do celular e de um suporte de cabeça. O Starter Kit é grátis, mas pode demorar a chegar; quem quiser começar no mesmo dia pode usar o Suporte Oficial HubCap, um boné com suporte para celular.',
+      'Só do celular e de um suporte de cabeça. O Starter Kit é grátis, mas pode demorar a chegar; quem quiser começar no mesmo dia pode usar o Suporte HubCap, um boné com suporte para celular.',
   },
 ]
 
@@ -98,7 +98,7 @@ export default function GuiaPage() {
         <li>Celular Android ou iPhone com câmera traseira em bom estado e lente limpa.</li>
         <li>Espaço livre de armazenamento para os vídeos antes do envio.</li>
         <li>Bateria carregada e internet (de preferência Wi-Fi) para enviar as gravações.</li>
-        <li>Suporte de cabeça: Starter Kit grátis ou o Suporte Oficial HubCap.</li>
+        <li>Suporte de cabeça: Starter Kit grátis ou o Suporte HubCap.</li>
         <li>No modo Comercial, autorização do responsável pelo local de trabalho.</li>
       </ul>
 
@@ -110,7 +110,7 @@ export default function GuiaPage() {
         <li>
           Peça o Starter Kit grátis no painel ou adquira o{' '}
           <a href={HUBCAP_URL} target="_blank" rel="noopener noreferrer">
-            Suporte Oficial HubCap
+            Suporte HubCap
           </a>
           , que chega mais rápido.
         </li>

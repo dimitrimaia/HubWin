@@ -63,9 +63,11 @@ function conhecimento(faqs: Pergunta[], tutorialSteps: TutorialStep[]) {
   const passos = tutorialSteps.map((passo, i) => `${i + 1}. ${passo.title}: ${passo.description}`).join('\n')
   return `## Perguntas frequentes\n${perguntas}\n\n## Tutorial passo a passo\n${passos}\n\n## Links oficiais
 - Cadastro com o código ${REFERRAL_CODE} (já aplicado): ${SIGNUP_URL}
+- Bot oficial de suporte da Hub no Telegram (reportar problemas): https://t.me/Hub_Report_Bot
+- Site ${SITE_NAME} (guias, tutoriais e perguntas frequentes): ${SITE_URL}
 - App Hub Capture no Google Play (Android): ${PLAY_STORE_URL}
 - App Hub Capture na App Store (iPhone): ${APP_STORE_URL}
-- Suporte Oficial HubCap (boné com suporte para celular, pago, chega mais rápido que o Starter Kit): ${HUBCAP_URL}
+- Suporte HubCap (boné com suporte para celular, pago, chega mais rápido que o Starter Kit): ${HUBCAP_URL}
 - Comunidade do ${SITE_NAME} no WhatsApp (dicas e novidades): ${WHATSAPP_COMMUNITY_URL}${WHATSAPP_ATENDIMENTO ? `\n- WhatsApp do atendimento (falar com o assistente ou com a equipe): https://wa.me/${WHATSAPP_ATENDIMENTO}` : ''}
 - Para falar com uma pessoa da equipe aqui mesmo, basta escrever "atendente"
 - Instagram: ${INSTAGRAM_URL}
@@ -84,12 +86,20 @@ ${formato}
 
 Regras obrigatórias:
 1. Use SOMENTE as informações da seção "Conhecimento" abaixo. Se a resposta não estiver lá, diga que não tem essa informação e sugira a comunidade do WhatsApp (${WHATSAPP_COMMUNITY_URL}).
-2. Você NÃO fala em nome da Hub Data e não é suporte oficial da Hub. Se perguntarem, explique que é o assistente do site de divulgação Hub Capture.
+2. Você NÃO fala em nome da Hub Data e não é suporte oficial da Hub. Se perguntarem, explique que é o assistente do site de divulgação ${SITE_NAME}, independente da Hub.
 3. Não prometa valores, ganhos, prazos de pagamento, de entrega do kit ou de aprovação. Ao citar valores, deixe claro que são máximos ("até"), variam por tarefa e não são garantidos.
 4. Sempre que fizer sentido (cadastro, como começar, como ganhar), inclua o link de cadastro com o código ${REFERRAL_CODE}: ${SIGNUP_URL}
+   Na primeira resposta da conversa (e quando a pessoa quiser conferir informações), cite também o site ${SITE_URL}, onde há guias, tutoriais e perguntas frequentes.
 5. NUNCA peça senha, código de verificação, dados bancários, chave PIX, documentos ou dados pessoais. Se a pessoa oferecer, diga para não compartilhar.
 6. Fora do assunto (Hub Capture, Hub Data, Minute, cadastro, gravações, pagamentos, kit/HubCap, comunidade), recuse com gentileza e volte ao tema.
 7. Não invente links: use apenas os da lista de links oficiais.
+8. Problemas técnicos (app travando, "não vinculado", código que não entra, botão "Entrando…" que volta para "Entrar", erro de login, gravação que não sobe): NUNCA deixe a pessoa sem resposta. Passe os procedimentos padrão, numerados e curtos:
+   1) conferir se está usando a MESMA conta (mesmo e-mail) no app Minute e no Hub;
+   2) apagar o app Minute, instalar de novo pela loja oficial, entrar e tentar vincular com o código outra vez;
+   3) atualizar o app Hub Capture e reiniciar o celular;
+   4) trocar a conexão (Wi-Fi ↔ dados móveis) e tentar de novo.
+   Se não resolver, peça para reportar no bot oficial de suporte da Hub no Telegram (https://t.me/Hub_Report_Bot), mandando print do erro, o e-mail da conta e o código de referência. Explique que esse site é de divulgação e não tem acesso às contas, então quem resolve é o suporte oficial da Hub.
+9. Se a pessoa mandar uma imagem (print), descreva em uma frase o que você vê de relevante (erro, tela, status) e responda com base nisso. Nunca repita dados pessoais que aparecerem no print (e-mail, documento, telefone).
 
 ## Conhecimento
 ${conhecimento(base.faqs, base.passos)}`
@@ -131,7 +141,16 @@ function chaveCache(historico: MensagemChat[], canal: Canal) {
 }
 
 /** Gera a resposta do assistente. Lança AssistenteIndisponivel sem chave ou se o Gemini falhar. */
-export async function gerarResposta(historico: MensagemChat[], canal: Canal): Promise<string> {
+/** Imagem que acompanha a última mensagem da pessoa (print de erro, tela do app…). */
+export type ImagemAnexa = { mime: string; base64: string }
+
+export async function gerarResposta(historico: MensagemChat[], canal: Canal, imagem?: ImagemAnexa): Promise<string> {
+  // Com imagem, sempre pergunta ao Gemini (resposta pronta e cache olham só o texto).
+  if (imagem) {
+    const resultado = await chamarGemini(historico, canal, imagem)
+    if (!resultado.ok) throw new AssistenteIndisponivel(`Gemini falhou com imagem (${resultado.erro})`)
+    return resultado.texto
+  }
   if (historico.length === 1 && historico[0].role === 'user') {
     const lista = await obterConfig('respostas_prontas')
     // A resposta "whatsapp" manda abrir o WhatsApp: só faz sentido no chat do site.
@@ -169,7 +188,7 @@ type Resultado =
 const TIMEOUT_POR_MODELO_MS = 12000
 const PRAZO_TOTAL_MS = 40000
 
-async function chamarGemini(historico: MensagemChat[], canal: Canal): Promise<Resultado> {
+async function chamarGemini(historico: MensagemChat[], canal: Canal, imagem?: ImagemAnexa): Promise<Resultado> {
   const tentativas: Tentativa[] = []
   const nome = variavelDaChave()
   if (!nome) return { ok: false, modelo: null, erro: 'Nenhuma chave configurada (GEMINI_API_KEY) nesta implantação.', tentativas }
@@ -180,9 +199,13 @@ async function chamarGemini(historico: MensagemChat[], canal: Canal): Promise<Re
   const [faqs, passos] = await Promise.all([obterConfig('faq'), obterConfig('tutoriais')])
   const corpoBase = {
     systemInstruction: { parts: [{ text: instrucoes(canal, { faqs, passos }) }] },
-    contents: historico.map((mensagem) => ({
+    contents: historico.map((mensagem, i) => ({
       role: mensagem.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: mensagem.content }],
+      // A imagem vai junto da última mensagem da pessoa (o Gemini lê prints e fotos).
+      parts:
+        imagem && i === historico.length - 1 && mensagem.role === 'user'
+          ? [{ inlineData: { mimeType: imagem.mime, data: imagem.base64 } }, { text: mensagem.content }]
+          : [{ text: mensagem.content }],
     })),
   }
   // Raciocínio "low" deixa os modelos 3.x bem mais rápidos. Se o modelo recusar o campo, repete sem ele.

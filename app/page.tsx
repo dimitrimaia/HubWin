@@ -17,21 +17,25 @@ import { TutorialsCard } from '@/components/landing/tutorials-card'
 import { obterConfig } from '@/lib/configuracoes'
 import type { Pergunta } from '@/lib/conteudo'
 import { APP_STORE_URL, CADASTRO_PATH, INSTAGRAM_URL, PLAY_STORE_URL, REFERRAL_CODE, SITE_NAME, SITE_URL } from '@/lib/site'
+import { alternatesIdiomas } from '@/lib/i18n'
 
 /** Estático, refeito a cada hora ou na hora em que um admin salva um bloco (revalidatePath). */
 export const revalidate = 3600
+
+/** Mesma página em inglês e espanhol (hreflang). */
+export const metadata = { alternates: alternatesIdiomas('inicio', 'pt') }
 
 const dadosEstruturados = (faqs: Pergunta[]) => ({
   '@context': 'https://schema.org',
   '@graph': [
     {
+      // Site PARCEIRO (divulgação com o código de convite), não a Hub Data: nada de se passar pela empresa.
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
-      name: 'Hub Capture',
-      alternateName: ['Hub App', 'Hub Data', 'HubData', 'Hub', 'HubCap'],
+      name: 'Hub Capture · site independente de divulgação',
       url: SITE_URL,
       logo: `${SITE_URL}/icon.svg`,
-      sameAs: [INSTAGRAM_URL, PLAY_STORE_URL, APP_STORE_URL],
+      sameAs: [INSTAGRAM_URL],
     },
     {
       '@type': 'WebSite',
@@ -49,7 +53,6 @@ const dadosEstruturados = (faqs: Pergunta[]) => ({
       applicationCategory: 'BusinessApplication',
       installUrl: [PLAY_STORE_URL, APP_STORE_URL],
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-      publisher: { '@id': `${SITE_URL}/#organization` },
     },
     {
       '@type': 'HowTo',

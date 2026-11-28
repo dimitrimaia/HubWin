@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import { guides } from '@/lib/guides'
 import { sectionLinks } from '@/lib/navigation'
-import { CADASTRO_PATH, HUBCAP_URL, INSTAGRAM_URL, INSTAGRAM_USUARIO, PARTNER_TAGLINE, REFERRAL_CODE, SIGNUP_URL, SIGNUP_URL_CURTA, SITE_NAME, TUTORIAIS_PATH, WHATSAPP_COMMUNITY_URL, PRIVACIDADE_PATH } from '@/lib/site'
+import { CADASTRO_PATH, HUBCAP_URL, INSTAGRAM_URL, INSTAGRAM_USUARIO, PARTNER_TAGLINE, REFERRAL_CODE, SIGNUP_URL, SIGNUP_URL_CURTA, SITE_HOST, SITE_NAME, TUTORIAIS_PATH, WHATSAPP_COMMUNITY_URL, PRIVACIDADE_PATH } from '@/lib/site'
 import { ColabButton } from './colab-dialog'
 import { CtaLink } from './cta-link'
 import { InstagramIcon } from './instagram-icon'
 import { Logo } from './logo'
+import { SeletorIdioma } from './seletor-idioma'
 import { StoreBadges } from './store-badges'
 import { WhatsappIcon } from './whatsapp-icon'
 
@@ -22,6 +23,7 @@ export function SiteFooter() {
               Hub Capture: grave tarefas do mundo real com o celular no app Hub e ganhe por hora aprovada.
             </p>
             <StoreBadges />
+            <SeletorIdioma className="max-w-xs pt-2" />
           </div>
 
           <nav aria-label="Rodapé" className="flex flex-col gap-3">
@@ -55,7 +57,7 @@ export function SiteFooter() {
               @{INSTAGRAM_USUARIO} no Instagram
             </a>
             <a href={HUBCAP_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              Boné oficial HubCap
+              Boné HubCap
             </a>
             <ColabButton variant="outline" size="sm" className="mt-1" />
             <CtaLink size="sm" withArrow className="mt-1">
@@ -65,12 +67,28 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-          <p>
-            {`© ${new Date().getFullYear()} ${SITE_NAME}. Divulgação do programa Hub Data com o código de convite ${REFERRAL_CODE}. `}
-            <Link href={PRIVACIDADE_PATH} className="underline-offset-4 hover:text-primary hover:underline">
-              Política de privacidade
-            </Link>
-          </p>
+          <div className="flex max-w-3xl flex-col gap-2">
+            <p>
+              <strong className="text-foreground">Este não é o site oficial da Hub.</strong> O {SITE_NAME} ({SITE_HOST}) é um site
+              independente, mantido por um participante que divulga o código de convite {REFERRAL_CODE}. Não é administrado, aprovado
+              nem patrocinado pela Hub Data, Inc., pela Hub Robotics ou pela HUB AGENCIA DE DADOS LTDA. Nomes e marcas citados
+              pertencem aos seus donos.
+            </p>
+            <p>
+              Não é emprego nem investimento: os ganhos variam e não são garantidos. Valores, regras e Termos de Uso oficiais estão em{' '}
+              <a href="https://hub.xyz" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
+                hub.xyz
+              </a>{' '}
+              e no app. Participar é gratuito: ninguém pode cobrar taxa para você entrar. O boné HubCap é um produto opcional, não
+              exigido pela Hub.
+            </p>
+            <p>
+              {`© ${new Date().getFullYear()} ${SITE_NAME}. `}
+              <Link href={PRIVACIDADE_PATH} className="underline-offset-4 hover:text-primary hover:underline">
+                Política de privacidade
+              </Link>
+            </p>
+          </div>
           <a
             href={SIGNUP_URL}
             target="_blank"

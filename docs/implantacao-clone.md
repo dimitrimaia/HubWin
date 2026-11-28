@@ -147,3 +147,17 @@ Detalhes e como restaurar: `docs/backup.md`.
   do site ficam todos em `lib/site.ts` e podem ser trocados por variáveis na Vercel, sem mexer no código.
 - Nenhuma URL de planilha, Apps Script, Supabase ou verificação do Google do site original foi copiada.
 - O histórico do repositório original não veio junto: este repositório começa num commit só.
+
+---
+
+## 7. Atualizações trazidas do Hub Capture (novembro de 2026)
+
+O HubWin recebeu as melhorias do site original: campanhas de WhatsApp (modelos da Meta) integradas ao
+atendimento, IA que lê imagens recebidas no WhatsApp, aba "Responderam" no atendimento, página `/continuar`,
+páginas em inglês e espanhol, "Convide e Ganhe", "Ganhar dinheiro treinando IA", "Hub Robotics" e valores
+atualizados (de R$ 10 a R$ 75 por hora aprovada, conforme a tarefa).
+
+**Banco que já existia antes:** rode no Supabase → SQL Editor, nesta ordem, `db/atualizacao-5.sql` e
+`db/atualizacao-6.sql`. Os dois podem ser rodados de novo sem problema. Banco novo: só o `db/setup.sql`.
+
+**Variáveis novas (opcionais, só para campanhas):** `WHATSAPP_WABA_ID` e `WHATSAPP_LIMITE_DIARIO`. Guia: `docs/campanhas.md`.

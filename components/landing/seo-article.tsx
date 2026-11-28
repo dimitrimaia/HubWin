@@ -9,9 +9,9 @@ export function SeoArticle() {
       <article className="mx-auto flex max-w-3xl flex-col gap-5 leading-relaxed text-muted-foreground [&_h2]:mt-6 [&_h2]:text-balance [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-foreground [&_h2:first-child]:mt-0 [&_li]:ml-5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2">
         <h2 id="ganhos-ia-title">HUB renda extra: quanto dá para ganhar treinando IA</h2>
         <p>
-          O pagamento é por <strong>hora de gravação aprovada</strong>: até <strong>R$ 50 por hora</strong> no modo
-          trabalho (Comercial) e até <strong>R$ 35 por hora</strong> no modo casa (Residencial). São valores máximos,
-          que mudam de tarefa para tarefa, e não existe ganho garantido — só conta o tempo que passa na verificação de
+          O pagamento é por <strong>hora de gravação aprovada</strong>: <strong>de R$ 10 a R$ 75 por hora</strong>, conforme a
+          tarefa, em casa (Residencial) ou no trabalho (Comercial). O valor de cada tarefa aparece no app e muda de tarefa
+          para tarefa, e não existe ganho garantido — só conta o tempo que passa na verificação de
           qualidade. O saldo aprovado aparece no painel e o saque é feito via PIX.
         </p>
         <p>

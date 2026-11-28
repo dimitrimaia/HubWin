@@ -25,7 +25,7 @@ export const WHATSAPP_ATENDIMENTO = (process.env.NEXT_PUBLIC_WHATSAPP_ATENDIMENT
 /** Link de convite da comunidade no WhatsApp (pode ser trocado por NEXT_PUBLIC_COMUNIDADE_URL). */
 export const WHATSAPP_COMMUNITY_URL = env(process.env.NEXT_PUBLIC_COMUNIDADE_URL, 'https://chat.whatsapp.com/GCaMBK8OFOaGqMXK7pyCSz')
 
-export const PARTNER_TAGLINE = 'Parceiro oficial'
+export const PARTNER_TAGLINE = 'Site independente'
 
 /** Link oficial de cadastro na Hub, já com o código aplicado. */
 export const SIGNUP_URL = `https://app.hub.xyz/r/${REFERRAL_CODE}`
@@ -46,6 +46,9 @@ export const TUTORIAIS_PATH = '/tutoriais'
 export const GUIA_PATH = '/hub-capture-app'
 export const QUANTO_PAGA_PATH = '/hub-data-quanto-paga'
 export const CONFIAVEL_PATH = '/hub-data-e-confiavel'
+export const TREINAR_IA_PATH = '/ganhar-dinheiro-treinando-ia'
+export const HUB_ROBOTICS_PATH = '/hub-robotics'
+export const HUB_OFICIAL_URL = 'https://hub.xyz'
 
 /**
  * Endereço oficial do site: canonical, sitemap e Open Graph apontam sempre para cá.
@@ -76,7 +79,7 @@ export const faqs = [
   {
     question: 'Quanto paga o treinamento de robôs?',
     answer:
-      'Até R$ 50 por hora aprovada no modo trabalho (Comercial) e até R$ 35 por hora aprovada no modo casa (Residencial). São valores máximos, que variam de tarefa para tarefa. O saldo aprovado aparece no painel e o saque é feito via PIX, conforme o calendário semanal da sua conta.',
+      'De R$ 10 a R$ 75 por hora aprovada, conforme a tarefa, em casa (modo Residencial) ou no trabalho (modo Comercial). O valor de cada tarefa aparece no app e pode mudar. O saldo aprovado aparece no painel e o saque é feito via PIX, conforme o calendário semanal da sua conta.',
   },
   {
     question: 'Precisa de experiência para treinar inteligência artificial?',

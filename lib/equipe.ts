@@ -2,6 +2,7 @@ import 'server-only'
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import { cookies } from 'next/headers'
+import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { getDb, usuariosEquipe } from '@/db'
 
@@ -32,7 +33,7 @@ function chaveInstalacao() {
 }
 
 export function equipeConfigurada() {
-  return chaveInstalacao().length >= 8
+  return chaveInstalacao().trim().length >= 8
 }
 
 function chaveAssinatura() {
@@ -50,8 +51,9 @@ function iguais(a: string, b: string) {
   return timingSafeEqual(ha, hb)
 }
 
+/** Ignora espaços e quebras de linha nas pontas (comuns ao colar a chave na Vercel ou no formulário). */
 export function chaveInstalacaoCorreta(tentativa: string) {
-  return equipeConfigurada() && iguais(tentativa, chaveInstalacao())
+  return equipeConfigurada() && iguais(tentativa.trim(), chaveInstalacao().trim())
 }
 
 function criarToken(id: string, versao: number) {
@@ -72,8 +74,11 @@ function lerToken(token?: string) {
   }
 }
 
-/** Sessão atual, conferida no banco. null = não logado, conta desativada ou sessão encerrada. */
-export async function lerSessao(): Promise<SessaoEquipe | null> {
+/**
+ * Sessão atual, conferida no banco. null = não logado, conta desativada ou sessão encerrada.
+ * cache(): layout e página do mesmo pedido fazem UMA consulta só.
+ */
+export const lerSessao = cache(async function lerSessao(): Promise<SessaoEquipe | null> {
   const token = lerToken((await cookies()).get(COOKIE_EQUIPE)?.value)
   const db = getDb()
   if (!token || !db) return null
@@ -87,7 +92,7 @@ export async function lerSessao(): Promise<SessaoEquipe | null> {
     trocarSenha: usuario.trocarSenha,
     doisFatores: Boolean(usuario.totpSegredo),
   }
-}
+})
 
 export async function salvarSessao(id: string, versao: number) {
   ;(await cookies()).set(COOKIE_EQUIPE, criarToken(id, versao), {

@@ -1,4 +1,5 @@
 import { BadgeCheck } from 'lucide-react'
+import { Trilha } from '@/components/landing/trilha'
 import type { Metadata } from 'next'
 import { CommunityLinks } from '@/components/landing/community-section'
 import { CopyCodeButton } from '@/components/landing/copy-code-button'
@@ -6,7 +7,7 @@ import { Eyebrow } from '@/components/landing/eyebrow'
 import { SignupForm } from '@/components/landing/signup-form'
 import { SiteShell } from '@/components/landing/site-shell'
 import { StoreBadges } from '@/components/landing/store-badges'
-import { CADASTRO_PATH, REFERRAL_CODE } from '@/lib/site'
+import { CADASTRO_PATH, REFERRAL_CODE, SITE_NAME } from '@/lib/site'
 
 const title = `Cadastro Hub Capture com o código ${REFERRAL_CODE} | Comece no Hub App`
 const description =
@@ -33,6 +34,7 @@ export default function CadastroPage() {
       <section aria-labelledby="cadastro-title" className="px-4 pt-10 pb-16 sm:px-6 md:pt-16 md:pb-24">
         <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-12">
           <div className="flex flex-col gap-5">
+            <Trilha itens={[{ nome: SITE_NAME, href: '/' }, { nome: 'Cadastro' }]} />
             <Eyebrow>Cadastro com {REFERRAL_CODE}</Eyebrow>
             <h1 id="cadastro-title" className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
               Crie sua conta no <span className="text-primary">Hub Capture</span>
@@ -50,7 +52,7 @@ export default function CadastroPage() {
               ))}
             </ul>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <span>Código oficial:</span>
+              <span>Código de convite:</span>
               <CopyCodeButton size="sm" />
             </div>
           </div>

@@ -74,7 +74,7 @@ async function acharLead(dados: { whatsapp?: string; leadId?: string }) {
  * Mensagem que a pessoa mandou: cria ou reabre a conversa e guarda a mensagem.
  * Devolve a conversa já atualizada (o status diz se o assistente deve responder).
  */
-export async function registrarDoCliente(dados: { canal: Canal; contato: string; texto: string; nome?: string; whatsapp?: string; leadId?: string }) {
+export async function registrarDoCliente(dados: { canal: Canal; contato: string; texto: string; nome?: string; whatsapp?: string; leadId?: string; chave?: string }) {
   const db = getDb()
   if (!db) return null
   const lead = await acharLead({ whatsapp: dados.whatsapp ?? (dados.canal === 'whatsapp' ? dados.contato : undefined), leadId: dados.leadId })
@@ -107,7 +107,11 @@ export async function registrarDoCliente(dados: { canal: Canal; contato: string;
       },
     })
     .returning()
-  await db.insert(mensagensAtendimento).values({ atendimentoId: atendimento.id, autor: 'cliente', texto: dados.texto.slice(0, 4000) })
+  // chave "midia:<tipo>:<id>" guarda a foto/áudio recebido para o painel buscar na Meta.
+  await db
+    .insert(mensagensAtendimento)
+    .values({ atendimentoId: atendimento.id, autor: 'cliente', texto: dados.texto.slice(0, 4000), chave: dados.chave ?? null })
+    .onConflictDoNothing()
   return atendimento
 }
 
@@ -139,7 +143,7 @@ export async function pedirHumano(atendimentoId: string) {
 
 /* ───────────── Painel ───────────── */
 
-export const FILTROS_ATENDIMENTO = ['fila', 'meus', 'humano', 'bot', 'resolvida', 'todas'] as const
+export const FILTROS_ATENDIMENTO = ['fila', 'responderam', 'meus', 'humano', 'bot', 'resolvida', 'todas'] as const
 export type FiltroAtendimento = (typeof FILTROS_ATENDIMENTO)[number]
 
 export async function listarAtendimentos(f: { filtro: FiltroAtendimento; canal?: string; busca?: string; sessao: SessaoEquipe }) {
@@ -151,6 +155,8 @@ export async function listarAtendimentos(f: { filtro: FiltroAtendimento; canal?:
   if (f.filtro === 'humano') condicoes.push(eq(atendimentos.status, 'humano'))
   if (f.filtro === 'bot') condicoes.push(eq(atendimentos.status, 'bot'))
   if (f.filtro === 'resolvida') condicoes.push(eq(atendimentos.status, 'resolvida'))
+  // Quem escreveu pelo menos uma vez (ex.: respondeu à campanha), não importa o status.
+  if (f.filtro === 'responderam') condicoes.push(sql`${atendimentos.ultimaDoClienteEm} is not null`)
   if (f.canal === 'site' || f.canal === 'whatsapp') condicoes.push(eq(atendimentos.canal, f.canal))
   const termo = f.busca?.trim()
   if (termo) {
@@ -167,8 +173,13 @@ export async function listarAtendimentos(f: { filtro: FiltroAtendimento; canal?:
     .select()
     .from(atendimentos)
     .where(condicoes.length ? and(...condicoes) : undefined)
-    .orderBy(desc(atendimentos.ultimaMensagemEm))
-    .limit(100)
+    .orderBy(
+      ...(f.filtro === 'responderam'
+        ? // Não lidas primeiro, depois a resposta mais recente (campanhas enviadas depois não empurram para baixo).
+          [desc(sql`${atendimentos.naoLidas} > 0`), desc(atendimentos.ultimaDoClienteEm)]
+        : [desc(atendimentos.ultimaMensagemEm)]),
+    )
+    .limit(f.filtro === 'responderam' ? 300 : 100)
 }
 
 /** Números para as abas e o selo do menu. */
@@ -182,6 +193,8 @@ export async function contagemAtendimento(sessao: SessaoEquipe) {
       meusNaoLidas: sql<number>`coalesce(sum(${atendimentos.naoLidas}) filter (where ${atendimentos.status} = 'humano' and ${atendimentos.atendenteId} = ${sessao.id}), 0)::int`,
       humano: sql<number>`count(*) filter (where ${atendimentos.status} = 'humano')::int`,
       bot24h: sql<number>`count(*) filter (where ${atendimentos.status} = 'bot' and ${atendimentos.ultimaMensagemEm} > now() - interval '24 hours')::int`,
+      // Responderam e ninguém abriu ainda.
+      responderam: sql<number>`count(*) filter (where ${atendimentos.ultimaDoClienteEm} is not null and ${atendimentos.naoLidas} > 0)::int`,
     })
     .from(atendimentos)
   return linha
@@ -206,7 +219,8 @@ export async function conversaCompleta(id: string, { marcarLida = false } = {}) 
     .orderBy(desc(mensagensAtendimento.criadoEm))
     .limit(500)
   if (marcarLida && atendimento.naoLidas > 0) await db.update(atendimentos).set({ naoLidas: 0 }).where(eq(atendimentos.id, id))
-  return { atendimento, mensagens: mensagens.reverse() }
+  const vistos = await vistosDe(mensagens.map((m) => m.wamid).filter((w): w is string => Boolean(w)))
+  return { atendimento, mensagens: mensagens.reverse(), vistos }
 }
 
 /** Mensagens novas para o chat do site (o visitante só vê respostas da equipe e avisos). */
@@ -287,4 +301,61 @@ export async function responder(id: string, sessao: SessaoEquipe, texto: string,
     }
   }
   return { ok: true as const }
+}
+
+/**
+ * Mensagem enviada por campanha: aparece no histórico da conversa (aba Atendimento), sem contar
+ * como não lida. Se a pessoa responder, a conversa já está lá, com o contexto do disparo.
+ */
+export async function registrarEnvioCampanha(dados: { telefone: string; nome?: string | null; leadId?: string | null; texto: string; campanha: string; wamid?: string | null }) {
+  const db = getDb()
+  if (!db) return
+  const contato = dados.telefone.replace(/\D/g, '')
+  const agora = new Date()
+  const [atendimento] = await db
+    .insert(atendimentos)
+    .values({ canal: 'whatsapp', contato, nome: dados.nome ?? null, leadId: dados.leadId ?? null, naoLidas: 0, ultimaMensagem: previa(dados.texto), ultimaMensagemEm: agora })
+    .onConflictDoUpdate({
+      target: [atendimentos.canal, atendimentos.contato],
+      set: {
+        nome: sql`coalesce(${atendimentos.nome}, excluded.nome)`,
+        leadId: sql`coalesce(${atendimentos.leadId}, excluded.lead_id)`,
+        ultimaMensagem: previa(dados.texto),
+        ultimaMensagemEm: agora,
+      },
+    })
+    .returning({ id: atendimentos.id })
+  await db
+    .insert(mensagensAtendimento)
+    .values({ atendimentoId: atendimento.id, autor: 'atendente', autorNome: `Campanha · ${dados.campanha}`, texto: dados.texto.slice(0, 4000), wamid: dados.wamid ?? null })
+}
+
+/** A mídia pertence a uma mensagem guardada? (o painel só baixa o que chegou de verdade) */
+export async function midiaConhecida(mediaId: string) {
+  const db = getDb()
+  if (!db) return false
+  const [linha] = await db
+    .select({ id: mensagensAtendimento.id })
+    .from(mensagensAtendimento)
+    .where(sql`${mensagensAtendimento.chave} like ${'midia:%:' + mediaId}`)
+    .limit(1)
+  return Boolean(linha)
+}
+
+/** Status no WhatsApp (enviado, entregue, lido, falhou) de cada mensagem enviada, pelo wamid. */
+async function vistosDe(wamids: string[]): Promise<Record<string, { status: string; erro: string | null }>> {
+  const db = getDb()
+  const vistos: Record<string, { status: string; erro: string | null }> = {}
+  if (!db || wamids.length === 0) return vistos
+  const lista = sql.join(wamids.map((w) => sql`${w}`), sql`, `)
+  // Campanhas: já guardam o status no próprio envio.
+  const campanha = await db
+    .execute<{ wamid: string; status: string; erro: string | null }>(sql`select wamid, status, erro from campanha_envios where wamid in (${lista})`)
+    .catch(() => [])
+  // Demais mensagens (atualização 6). Sem a tabela, fica só com o das campanhas.
+  const outras = await db
+    .execute<{ wamid: string; status: string; erro: string | null }>(sql`select wamid, status, erro from whatsapp_status where wamid in (${lista})`)
+    .catch(() => [])
+  for (const v of [...campanha, ...outras]) vistos[v.wamid] = { status: v.status, erro: v.erro }
+  return vistos
 }

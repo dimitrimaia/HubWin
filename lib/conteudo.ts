@@ -28,7 +28,7 @@ export const HERO_PADRAO: ConteudoHero = {
     'Grave as tarefas que você já faz no seu trabalho e ajude a treinar robôs de verdade. Renda extra pelo celular, paga por hora de gravação aprovada, via PIX.',
   textoCasa:
     'Grave as tarefas que você já faz em casa — cozinhar, organizar, lavar — e ajude a treinar robôs de verdade. Renda extra pelo celular, paga por hora de gravação aprovada, via PIX.',
-  valorTrabalho: 'R$ 50',
+  valorTrabalho: 'R$ 75',
   valorCasa: 'R$ 35',
   destaques: ['Cadastro grátis na HUB', 'Starter Kit grátis', 'Pagamento via PIX'],
 }
@@ -74,7 +74,7 @@ export const HUBCAP_PADRAO: ConteudoHubcap = {
   titulo: 'O kit da Hub tem fila.',
   destaque: 'O boné da HubCap resolve enquanto isso.',
   texto:
-    'O Suporte Oficial HubCap prende o celular na cabeça e só as suas mãos aparecem — que é exatamente o que a Hub Data aprova. Dá para começar a gravar hoje, sem esperar o kit chegar.',
+    'O Suporte HubCap prende o celular na cabeça e só as suas mãos aparecem — que é exatamente o que a Hub Data aprova. Dá para começar a gravar hoje, sem esperar o kit chegar.',
   vantagens: ['Chega bem mais rápido que o kit', 'Celular firme e estável', 'Só as suas mãos aparecem'],
   botao: 'Ver o boné com suporte para celular',
   link: '',
