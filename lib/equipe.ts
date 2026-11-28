@@ -56,6 +56,20 @@ export function chaveInstalacaoCorreta(tentativa: string) {
   return equipeConfigurada() && iguais(tentativa.trim(), chaveInstalacao().trim())
 }
 
+/**
+ * Dica para quando a chave de instalação não confere, sem revelar nada dela.
+ * Só é usada antes de existir o primeiro admin.
+ */
+export function dicaChaveInstalacao(tentativa: string) {
+  const digitada = tentativa.trim()
+  const certa = chaveInstalacao().trim()
+  if (digitada.toLowerCase() === certa.toLowerCase())
+    return 'A diferença é só de letras maiúsculas e minúsculas. Digite exatamente como está na Vercel.'
+  if (digitada.length !== certa.length)
+    return 'O tamanho não bate com a chave que está valendo no site. Confira se EQUIPE_SENHA está marcada em Production e se você fez Redeploy depois de mudar.'
+  return 'O tamanho bate, mas algum caractere é diferente. Confira letra por letra.'
+}
+
 function criarToken(id: string, versao: number) {
   const dados = Buffer.from(JSON.stringify({ u: id, v: versao, e: Math.floor(Date.now() / 1000) + VALIDADE_S })).toString('base64url')
   return `${dados}.${assinar(dados)}`

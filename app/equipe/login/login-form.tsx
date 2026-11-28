@@ -82,10 +82,13 @@ export function PrimeiroAdminForm() {
       <Campo
         id="adm-chave"
         name="chave"
-        type="password"
+        type="text"
         rotulo="Chave de instalação"
-        dica="É o valor de EQUIPE_SENHA na Vercel."
+        dica="É o valor de EQUIPE_SENHA na Vercel, igualzinho (maiúsculas e minúsculas contam)."
         autoComplete="off"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         required
       />
       <Erro texto={estado.erro} />

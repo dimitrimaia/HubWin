@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { falhasLoginRecentes, registrarAuditoria } from '@/lib/auditoria'
-import { chaveInstalacaoCorreta, encerrarSessao, equipeConfigurada, lerSessao, salvarSessao } from '@/lib/equipe'
+import { chaveInstalacaoCorreta, dicaChaveInstalacao, encerrarSessao, equipeConfigurada, lerSessao, salvarSessao } from '@/lib/equipe'
 import { ipDoPedido } from '@/lib/ip'
 import { HASH_FALSO, senhaConfere, validarNovaSenha } from '@/lib/senha'
 import { codigoTotpValido } from '@/lib/totp'
@@ -62,7 +62,7 @@ export async function criarPrimeiroAdmin(_estado: EstadoInstalacao, formData: Fo
   if ((await contarUsuarios()) !== 0) return { erro: 'O administrador já foi criado. Entre com seu usuário.' }
   if (!chaveInstalacaoCorreta(chave)) {
     await registrarAuditoria('login_falhou', null, { ip, detalhe: 'instalacao' })
-    return { ...volta, erro: 'Chave de instalação incorreta (é o valor de EQUIPE_SENHA na Vercel).' }
+    return { ...volta, erro: `Chave de instalação incorreta (é o valor de EQUIPE_SENHA na Vercel). ${dicaChaveInstalacao(chave)}` }
   }
   if (nome.length < 2) return { ...volta, erro: 'Informe seu nome.' }
   if (!usuarioValido(usuario)) return { ...volta, erro: 'Usuário: 3 a 80 caracteres, sem espaços (pode ser seu e-mail).' }
